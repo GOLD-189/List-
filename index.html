@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SODS - Manage Rank</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;font-family:Poppins;}
+
+body{
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+padding:15px;
+}
+
+/* MOBILE CONTAINER */
+.container{
+max-width:900px;
+margin:auto;
+background:#020617;
+padding:18px;
+border-radius:20px;
+box-shadow:0 0 25px #000;
+}
+
+h1{
+text-align:center;
+margin-bottom:15px;
+color:#60a5fa;
+font-size:24px;
+}
+
+/* CARD */
+.card{
+background:#0b1220;
+padding:12px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+/* FORM */
+input,select{
+width:100%;
+padding:12px;
+border-radius:10px;
+border:none;
+margin-top:8px;
+background:#020617;
+color:white;
+font-size:16px;
+}
+
+button{
+margin-top:10px;
+padding:12px;
+width:100%;
+border:none;
+border-radius:12px;
+background:#2563eb;
+color:white;
+font-weight:bold;
+font-size:16px;
+}
+
+button:hover{background:#1d4ed8;}
+
+/* TABLE SCROLL MOBILE */
+.table-wrap{
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:500px;
+}
+
+th,td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid #1e293b;
+font-size:14px;
+}
+
+.warn{color:#f87171;font-weight:bold;}
+.rank-Ketua{color:#facc15}
+.rank-Wakil{color:#38bdf8}
+.rank-Senior{color:#22c55e}
+.rank-Junior{color:#a78bfa}
+.rank-Prospek{color:#f87171}
+
+/* MOBILE BUTTON KECIL */
+.action button{
+width:auto;
+padding:6px 10px;
+font-size:13px;
+margin:2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✨ SODS– Manage Rank</h1>
+
+<div class="card">
+<input id="nama" placeholder="Nama Asli">
+<input id="display" placeholder="Display Name">
+<select id="rank">
+<option>Ketua</option>
+<option>Wakil</option>
+<option>Senior</option>
+<option>Junior</option>
+<option>Prospek</option>
+</select>
+<button onclick="tambah()">Tambah Anggota</button>
+</div>
+
+<div class="card">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Nama</th>
+<th>Display</th>
+<th>Rank</th>
+<th>Warning</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let defaultData=[
+{nama:"Korai_Hoshiumi",display:"Korai",rank:"Ketua",warning:0},
+{nama:"Key_Leviattan",display:"Levi",rank:"Ketua",warning:0}
+];
+
+let data=JSON.parse(localStorage.getItem("excellence")||"null");
+if(!data){
+data=defaultData;
+localStorage.setItem("excellence",JSON.stringify(data));
+}
+
+function save(){
+localStorage.setItem("excellence",JSON.stringify(data));
+render();
+}
+
+function tambah(){
+let nama=document.getElementById("nama").value.trim();
+let display=document.getElementById("display").value.trim();
+let rank=document.getElementById("rank").value;
+
+if(!nama||!display)return alert("Isi nama & display!");
+
+data.push({nama,display,rank,warning:0});
+save();
+
+document.getElementById("nama").value="";
+document.getElementById("display").value="";
+}
+
+function hapus(i){
+if(confirm("Hapus anggota?")){
+data.splice(i,1);
+save();
+}
+}
+
+function warning(i){
+data[i].warning++;
+if(data[i].warning>5){
+alert(data[i].nama+" keluar karena warning > 5");
+data.splice(i,1);
+}
+save();
+}
+
+function editRank(i){
+let r=prompt("Ganti rank:",data[i].rank);
+if(r)data[i].rank=r;
+save();
+}
+
+function render(){
+let html="";
+data.forEach((d,i)=>{
+html+=`
+<tr>
+<td>${d.nama}</td>
+<td>${d.display}</td>
+<td class="rank-${d.rank}">${d.rank}</td>
+<td class="warn">${d.warning}</td>
+<td class="action">
+<button onclick="editRank(${i})">Edit</button>
+<button onclick="warning(${i})">Warn</button>
+<button onclick="hapus(${i})">Hapus</button>
+</td>
+</tr>`;
+});
+document.getElementById("list").innerHTML=html;
+}
+
+render();
+</script>
+
+</body>
+</html>
